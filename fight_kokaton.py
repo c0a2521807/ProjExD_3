@@ -23,6 +23,19 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:
         tate = False
     return yoko, tate
+class Score:
+    def __init__(self):
+        self.fonto = pg.font.SysFont(None, 30)  
+        self.color = (0, 0, 255)   
+        self.score = 0  
+
+        self.img = self.fonto.render("Score: 0", 0, self.color)
+        self.rect = self.img.get_rect()
+        self.rect.center = (100, HEIGHT - 50)  
+    
+    def update(self, screen):
+        self.img = self.fonto.render(f"Score: {self.score}", 0, self.color)
+        screen.blit(self.img, self.rect)
 
 
 class Bird:
@@ -144,8 +157,10 @@ class Bomb:
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
+    score = Score()
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
+    beams = []
     # bomb = Bomb((255, 0, 0), 10)
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     # for i in range(NUM_OF_BOMBS):
@@ -161,7 +176,8 @@ def main():
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+                beam = Beam(bird)
+                beams.append(beam)
         screen.blit(bg_img, [0, 0])
         
         for bomb in bombs:
@@ -180,12 +196,15 @@ def main():
                 if beam.rct.colliderect(bomb.rct):  # 練習2：爆弾とビームの衝突判定
                     beam = None
                     bombs[i] = None
-                    bird.change_img(6, screen)  # 練習3：こうかとん喜びエフェクト
+                    bird.change_img(6, screen)
+                    score.score += 1  # 練習3：こうかとん喜びエフェクト
                     pg.display.update()
                     time.sleep(1)
         
         bombs = [bomb for bomb in bombs if bomb is not None]
-
+        score.update(screen)
+        beams = [b for b in beams if b is not None and check_bound(b.rct)[0]]
+        bombs = [b for b in bombs if b is not None]
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
         if beam is not None:
