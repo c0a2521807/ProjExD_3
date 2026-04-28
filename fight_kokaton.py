@@ -33,6 +33,7 @@ class Bird:
         pg.K_DOWN: (0, +5),
         pg.K_LEFT: (-5, 0),
         pg.K_RIGHT: (+5, 0),
+        
     }
     img0 = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     img = pg.transform.flip(img0, True, False)
@@ -128,7 +129,7 @@ def main():
         
         screen.blit(bg_img, [0, 0])
         
-        # こうかとんと爆弾の衝突判定（爆弾のNone判定を追加）
+        # こうかとんと爆弾の衝突判定
         if bomb is not None:
             if bird.rct.colliderect(bomb.rct):
                 bird.change_img(8, screen)
@@ -136,20 +137,23 @@ def main():
                 time.sleep(1)
                 return
                 
-        # 爆弾とビームの衝突判定（両方のNone判定を追加）
+        # 爆弾とビームの衝突判定
         if beam is not None and bomb is not None:
             if beam.rct.colliderect(bomb.rct):
                 beam = None
                 bomb = None
+                # こうかとんが喜ぶエフェクト（6番の画像に変更）
+                bird.change_img(6, screen)
+                pg.display.update()
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
         
-        # ビームの描画と移動（ビームのNone判定）
+        # ビームの描画と移動
         if beam is not None:
             beam.update(screen)
             
-        # 爆弾の描画と移動（爆弾のNone判定を追加）
+        # 爆弾の描画と移動
         if bomb is not None:
             bomb.update(screen)
             
